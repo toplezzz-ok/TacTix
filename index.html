@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>TacTix - Login</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <main class="login-page">
+      <!-- =========================================
+         BACKGROUND DECORATION
+    ========================================== -->
+
+      <div class="bg-shape bg-shape-1"></div>
+      <div class="bg-shape bg-shape-2"></div>
+
+      <!-- =========================================
+         LOGIN CARD
+    ========================================== -->
+
+      <section class="login-card">
+        <!-- =======================================
+           BRAND
+      ======================================== -->
+
+        <div class="brand">
+          <div class="brand-icon">T</div>
+
+          <div>
+            <div class="brand-name">TacTix</div>
+
+            <div class="brand-subtitle">Tactical Target Management</div>
+          </div>
+        </div>
+
+        <!-- =======================================
+           TITLE
+      ======================================== -->
+
+        <div class="login-heading">
+          <h1>Selamat Datang</h1>
+
+          <p>Masuk ke sistem manajemen target TacTix.</p>
+        </div>
+
+        <!-- =======================================
+           LOGIN FORM
+      ======================================== -->
+
+        <form id="loginForm">
+          <!-- USERNAME -->
+
+          <div class="form-group">
+            <label for="username"> Username </label>
+
+            <div class="input-wrapper">
+              <span class="input-icon"> ◉ </span>
+
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Masukkan username"
+                autocomplete="username"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- PASSWORD -->
+
+          <div class="form-group">
+            <label for="password"> Password </label>
+
+            <div class="input-wrapper">
+              <span class="input-icon"> ◆ </span>
+
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                id="togglePassword"
+                class="password-toggle"
+                aria-label="Tampilkan password"
+              >
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <!-- ERROR -->
+
+          <div id="loginError" class="login-error"></div>
+
+          <!-- LOGIN BUTTON -->
+
+          <button type="submit" id="loginButton" class="login-button">
+            <span id="loginButtonText"> Masuk ke TacTix </span>
+
+            <span id="loginLoading" class="login-loading" style="display: none">
+              Sabar yaa...
+            </span>
+          </button>
+        </form>
+
+        <!-- =======================================
+           FOOTER
+      ======================================== -->
+
+        <div class="login-footer">
+          <span class="status-dot"></span>
+
+          Sistem TacTix
+
+          <span class="footer-divider"> • </span>
+
+          Secure Access
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================
+       API CLIENT
+  ========================================== -->
+
+    <script src="js/api.js"></script>
+
+    <!-- =========================================
+       LOGIN APPLICATION
+  ========================================== -->
+
+    <script>
+      // ==========================================
+      // ELEMENT
+      // ==========================================
+
+      const loginForm = document.getElementById("loginForm");
+
+      const usernameInput = document.getElementById("username");
+
+      const passwordInput = document.getElementById("password");
+
+      const loginButton = document.getElementById("loginButton");
+
+      const loginButtonText = document.getElementById("loginButtonText");
+
+      const loginLoading = document.getElementById("loginLoading");
+
+      const loginError = document.getElementById("loginError");
+
+      const togglePassword = document.getElementById("togglePassword");
+
+      // ==========================================
+      // CEK SESSION
+      //
+      // Kalau user masih login, langsung
+      // arahkan ke dashboard.
+      // ==========================================
+
+      function checkExistingLogin() {
+        const loggedIn = localStorage.getItem("tactix_logged_in");
+
+        if (loggedIn === "true") {
+          window.location.replace("dashboard.html");
+        }
+      }
+
+      // ==========================================
+      // TOGGLE PASSWORD
+      // ==========================================
+
+      togglePassword.addEventListener("click", function () {
+        if (passwordInput.type === "password") {
+          passwordInput.type = "text";
+
+          togglePassword.textContent = "Sembunyikan";
+        } else {
+          passwordInput.type = "password";
+
+          togglePassword.textContent = "Lihat";
+        }
+      });
+
+      // ==========================================
+      // LOGIN
+      // ==========================================
+
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        // --------------------------------------
+        // AMBIL INPUT
+        // --------------------------------------
+
+        const username = usernameInput.value.trim();
+
+        const password = passwordInput.value;
+
+        // --------------------------------------
+        // RESET ERROR
+        // --------------------------------------
+
+        loginError.textContent = "";
+
+        loginError.classList.remove("show");
+
+        // --------------------------------------
+        // VALIDASI USERNAME
+        // --------------------------------------
+
+        if (!username) {
+          showLoginError("Username wajib diisi.");
+
+          usernameInput.focus();
+
+          return;
+        }
+
+        // --------------------------------------
+        // VALIDASI PASSWORD
+        // --------------------------------------
+
+        if (!password) {
+          showLoginError("Password wajib diisi.");
+
+          passwordInput.focus();
+
+          return;
+        }
+
+        // --------------------------------------
+        // LOADING
+        // --------------------------------------
+
+        setLoginLoading(true);
+
+        try {
+          // ------------------------------------
+          // PANGGIL API LOGIN
+          // ------------------------------------
+
+          const response = await loginUser(username, password);
+
+          console.log("LOGIN RESPONSE:", response);
+
+          // ====================================
+          // LOGIN BERHASIL
+          // ====================================
+
+          if (response && response.success === true) {
+            // ----------------------------------
+            // SIMPAN STATUS LOGIN
+            // ----------------------------------
+
+            localStorage.setItem("tactix_logged_in", "true");
+
+            // ----------------------------------
+            // SIMPAN DATA USER DARI DATABASE
+            // ----------------------------------
+
+            const userData = response.data || {};
+
+            localStorage.setItem("tactix_user", JSON.stringify(userData));
+
+            // ----------------------------------
+            // DEBUG
+            // ----------------------------------
+
+            console.log(
+              "STATUS LOGIN:",
+              localStorage.getItem("tactix_logged_in"),
+            );
+
+            console.log("USER:", localStorage.getItem("tactix_user"));
+
+            // ----------------------------------
+            // MASUK DASHBOARD
+            // ----------------------------------
+
+            window.location.replace("dashboard.html");
+
+            return;
+          }
+
+          // ====================================
+          // LOGIN GAGAL
+          // ====================================
+
+          showLoginError(response?.message || "Username atau password salah.");
+        } catch (error) {
+          console.error("LOGIN ERROR:", error);
+
+          showLoginError(error?.message || "Gagal menghubungi server.");
+        } finally {
+          setLoginLoading(false);
+        }
+      });
+
+      // ==========================================
+      // SHOW ERROR
+      // ==========================================
+
+      function showLoginError(message) {
+        loginError.textContent = message;
+
+        loginError.classList.add("show");
+      }
+
+      // ==========================================
+      // LOADING BUTTON
+      // ==========================================
+
+      function setLoginLoading(loading) {
+        loginButton.disabled = loading;
+
+        if (loading) {
+          loginButtonText.style.display = "none";
+
+          loginLoading.style.display = "inline";
+        } else {
+          loginButtonText.style.display = "inline";
+
+          loginLoading.style.display = "none";
+        }
+      }
+
+      // ==========================================
+      // START
+      // ==========================================
+
+      checkExistingLogin();
+    </script>
+  </body>
+</html>

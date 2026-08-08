@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>TacTix - Statistik</title>
+
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/statistik.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- =====================================================
+           SIDEBAR
+      ====================================================== -->
+
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">T</div>
+
+          <div>
+            <div class="brand-name">TacTix</div>
+            <div class="brand-subtitle">Tactical Target Management</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section">MENU</div>
+
+          <button
+            type="button"
+            class="nav-item"
+            onclick="window.location.href = 'dashboard.html'"
+          >
+            <span class="nav-icon">⌂</span>
+            <span>Dashboard</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            onclick="window.location.href = 'wilayah.html'"
+          >
+            <span class="nav-icon">▦</span>
+            <span>Data Wilayah</span>
+          </button>
+
+          <button type="button" class="nav-item active">
+            <span class="nav-icon">◎</span>
+            <span>Statistik</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="api-status">
+            <span id="statusDot" class="status-dot"></span>
+
+            <div>
+              <div class="api-status-title">Status Sistem</div>
+
+              <div id="apiStatus" class="api-status-text">Menghubungkan...</div>
+            </div>
+          </div>
+
+          <button type="button" class="logout-button" id="logoutButton">
+            <span>↪</span>
+            Keluar
+          </button>
+        </div>
+      </aside>
+
+      <!-- =====================================================
+           MAIN
+      ====================================================== -->
+
+      <main class="main">
+        <!-- ===================================================
+             HEADER
+        ==================================================== -->
+
+        <header class="topbar">
+          <div class="page-heading">
+            <div class="breadcrumb">TacTix / Statistik</div>
+
+            <h1>Statistik</h1>
+
+            <p>Analisis perkembangan target e-Calih berdasarkan wilayah.</p>
+          </div>
+
+          <div class="user-area">
+            <div class="user-avatar" id="userAvatar">A</div>
+
+            <div class="user-info">
+              <div class="user-name" id="userName">Administrator</div>
+
+              <div class="user-role">Admin TacTix</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- ===================================================
+             LOADING
+        ==================================================== -->
+
+        <div id="loading" class="loading-statistik">
+          <div class="loading-spinner"></div>
+
+          <strong> Memuat statistik... </strong>
+
+          <p>Mengambil data statistik dari database.</p>
+        </div>
+
+        <!-- ===================================================
+             CONTENT
+        ==================================================== -->
+
+        <section
+          id="statistikContent"
+          class="statistik-container"
+          style="display: none"
+        >
+          <!-- =================================================
+               FILTER
+          ================================================== -->
+
+          <section class="section-card statistik-filter-card">
+            <div class="section-header">
+              <div>
+                <div class="section-label">ANALISIS WILAYAH</div>
+
+                <h2>Filter Statistik</h2>
+
+                <p>
+                  Pilih kabupaten untuk melihat statistik secara lebih detail.
+                </p>
+              </div>
+
+              <div class="statistik-filter">
+                <select id="kabupatenFilter">
+                  <option value="">Semua Kabupaten / Kota</option>
+                </select>
+
+                <button type="button" class="refresh-button" id="refreshButton">
+                  ↻ Refresh
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================
+               SUMMARY CARDS
+          ================================================== -->
+
+          <section class="statistik-grid">
+            <!-- TOTAL DESA -->
+
+            <article class="stat-card">
+              <div class="stat-card-icon">▦</div>
+
+              <div class="stat-card-content">
+                <div class="stat-card-label">Total Desa</div>
+
+                <div id="statTotalDesa" class="stat-card-value">0</div>
+
+                <div class="stat-card-desc">Wilayah terdata</div>
+              </div>
+            </article>
+
+            <!-- TOTAL DPT -->
+
+            <article class="stat-card">
+              <div class="stat-card-icon">◎</div>
+
+              <div class="stat-card-content">
+                <div class="stat-card-label">Total DPT</div>
+
+                <div id="statTotalDpt" class="stat-card-value">0</div>
+
+                <div class="stat-card-desc">Daftar pemilih tetap</div>
+              </div>
+            </article>
+
+            <!-- TARGET -->
+
+            <article class="stat-card">
+              <div class="stat-card-icon">◇</div>
+
+              <div class="stat-card-content">
+                <div class="stat-card-label">Target 2029</div>
+
+                <div id="statTotalTarget" class="stat-card-value">0</div>
+
+                <div class="stat-card-desc">Total target</div>
+              </div>
+            </article>
+
+            <!-- ECALIH -->
+
+            <article class="stat-card">
+              <div class="stat-card-icon">↗</div>
+
+              <div class="stat-card-content">
+                <div class="stat-card-label">Total e-Calih</div>
+
+                <div id="statTotalEcalih" class="stat-card-value">0</div>
+
+                <div class="stat-card-desc">Pemilih terdata</div>
+              </div>
+            </article>
+          </section>
+
+          <!-- =================================================
+               PERFORMANCE
+          ================================================== -->
+
+          <section class="chart-card performance-card">
+            <div class="chart-header">
+              <div>
+                <div class="section-label">PERFORMA</div>
+
+                <h2>Progress Target 2029</h2>
+
+                <p>
+                  Persentase pencapaian e-Calih terhadap target yang ditetapkan.
+                </p>
+              </div>
+            </div>
+
+            <div class="performance-layout">
+              <!-- ================================
+                   PROGRESS CIRCLE
+              ================================= -->
+
+              <div class="performance-score">
+                <div class="progress-circle" id="progressCircle">
+                  <div class="progress-circle-inner">
+                    <strong id="overallProgress"> 0% </strong>
+
+                    <span> Tercapai </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ================================
+                   PERFORMANCE DETAIL
+              ================================= -->
+
+              <div class="performance-detail">
+                <!-- ECALIH -->
+
+                <div class="performance-metric">
+                  <div class="metric-header">
+                    <div>
+                      <span class="metric-label"> e-Calih </span>
+
+                      <small> Pemilih terdata </small>
+                    </div>
+
+                    <strong id="progressEcalih"> 0 </strong>
+                  </div>
+
+                  <div class="metric-bar">
+                    <div class="metric-bar-fill" id="barEcalih"></div>
+                  </div>
+                </div>
+
+                <!-- TARGET -->
+
+                <div class="performance-metric">
+                  <div class="metric-header">
+                    <div>
+                      <span class="metric-label"> Target 2029 </span>
+
+                      <small> Target keseluruhan </small>
+                    </div>
+
+                    <strong id="progressTarget"> 0 </strong>
+                  </div>
+
+                  <div class="metric-bar target">
+                    <div class="metric-bar-fill" id="barTarget"></div>
+                  </div>
+                </div>
+
+                <!-- SUMMARY -->
+
+                <div class="performance-summary">
+                  <div class="performance-summary-icon">i</div>
+
+                  <div>
+                    <strong> Pencapaian target </strong>
+
+                    <p>
+                      Progress dihitung berdasarkan perbandingan total e-Calih
+                      terhadap target 2029.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================
+               KABUPATEN COMPARISON
+          ================================================== -->
+
+          <section class="chart-card region-performance-card">
+            <div class="chart-header">
+              <div>
+                <div class="section-label">PERBANDINGAN WILAYAH</div>
+
+                <h2>Statistik Kabupaten / Kota</h2>
+
+                <p>Perbandingan pencapaian target pada setiap wilayah.</p>
+              </div>
+            </div>
+
+            <div id="kabupatenChart" class="region-chart"></div>
+          </section>
+
+          <!-- =================================================
+               DETAIL TABLE
+          ================================================== -->
+
+          <section class="chart-card detail-card">
+            <div class="chart-header">
+              <div>
+                <div class="section-label">DATA DETAIL</div>
+
+                <h2>Detail Statistik Wilayah</h2>
+
+                <p>Ringkasan data statistik berdasarkan kabupaten atau kota.</p>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="stat-table">
+                <thead>
+                  <tr>
+                    <th>Kabupaten / Kota</th>
+
+                    <th>Desa</th>
+
+                    <th>DPT</th>
+
+                    <th>Target</th>
+
+                    <th>e-Calih</th>
+
+                    <th>Progress</th>
+                  </tr>
+                </thead>
+
+                <tbody id="statTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- ===================================================
+             ERROR
+        ==================================================== -->
+
+        <div id="errorBox" class="error-card" style="display: none">
+          <div class="error-icon">!</div>
+
+          <div>
+            <strong> Gagal memuat statistik </strong>
+
+            <p id="errorMessage">Terjadi kesalahan.</p>
+          </div>
+
+          <button type="button" id="retryButton">Coba Lagi</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- =====================================================
+         API CLIENT
+    ====================================================== -->
+
+    <script src="js/api.js"></script>
+
+    <!-- =====================================================
+         APPLICATION
+    ====================================================== -->
+
+    <script>
+      let dashboardData = [];
+
+      /* =====================================================
+         FORMAT NUMBER
+      ====================================================== */
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString("id-ID");
+      }
+
+      /* =====================================================
+         ESCAPE HTML
+      ====================================================== */
+
+      function escapeHTML(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      /* =====================================================
+         LOGIN
+      ====================================================== */
+
+      function checkLogin() {
+        const loginStatus = localStorage.getItem("tactix_logged_in");
+
+        const userStorage = localStorage.getItem("tactix_user");
+
+        if (loginStatus !== "true") {
+          window.location.replace("index.html");
+
+          return false;
+        }
+
+        if (!userStorage) {
+          window.location.replace("index.html");
+
+          return false;
+        }
+
+        try {
+          const userData = JSON.parse(userStorage);
+
+          const name =
+            userData.nama && String(userData.nama).trim() !== ""
+              ? String(userData.nama).trim()
+              : userData.username && String(userData.username).trim() !== ""
+                ? String(userData.username).trim()
+                : "Administrator";
+
+          const role =
+            userData.role && String(userData.role).trim() !== ""
+              ? String(userData.role).trim()
+              : "Admin";
+
+          document.getElementById("userName").textContent = name;
+
+          document.querySelector(".user-role").textContent = role;
+
+          document.getElementById("userAvatar").textContent = name
+            .charAt(0)
+            .toUpperCase();
+
+          return true;
+        } catch (error) {
+          console.error("Gagal membaca user:", error);
+
+          window.location.replace("index.html");
+
+          return false;
+        }
+      }
+
+      /* =====================================================
+         LOAD STATISTIK
+      ====================================================== */
+
+      async function loadStatistik() {
+        try {
+          document.getElementById("loading").style.display = "flex";
+
+          document.getElementById("statistikContent").style.display = "none";
+
+          document.getElementById("errorBox").style.display = "none";
+
+          /* TEST API */
+
+          await testAPI();
+
+          document.getElementById("apiStatus").textContent = "Terhubung";
+
+          document.getElementById("statusDot").classList.add("online");
+
+          /* GET DASHBOARD */
+
+          const response = await getDashboard();
+
+          if (!response || response.success !== true) {
+            throw new Error(
+              response?.message || "Data statistik tidak tersedia.",
+            );
+          }
+
+          dashboardData = Array.isArray(response.data) ? response.data : [];
+
+          /* FILTER */
+
+          renderFilter();
+
+          /* STATISTIK */
+
+          renderStatistik(dashboardData);
+
+          /* SHOW */
+
+          document.getElementById("loading").style.display = "none";
+
+          document.getElementById("statistikContent").style.display = "grid";
+        } catch (error) {
+          console.error("STATISTIK ERROR:", error);
+
+          document.getElementById("apiStatus").textContent = "Gagal Terhubung";
+
+          document.getElementById("statusDot").classList.remove("online");
+
+          document.getElementById("loading").style.display = "none";
+
+          document.getElementById("statistikContent").style.display = "none";
+
+          document.getElementById("errorBox").style.display = "flex";
+
+          document.getElementById("errorMessage").textContent =
+            error?.message || "Terjadi kesalahan.";
+        }
+      }
+
+      /* =====================================================
+         FILTER
+      ====================================================== */
+
+      function renderFilter() {
+        const select = document.getElementById("kabupatenFilter");
+
+        select.innerHTML = `
+          <option value="">
+            Semua Kabupaten / Kota
+          </option>
+        `;
+
+        dashboardData.forEach(function (kab) {
+          const option = document.createElement("option");
+
+          option.value = kab.nama;
+
+          option.textContent = kab.nama;
+
+          select.appendChild(option);
+        });
+      }
+
+      /* =====================================================
+         RENDER STATISTIK
+      ====================================================== */
+
+      function renderStatistik(data) {
+        let totalDesa = 0;
+
+        let totalDpt = 0;
+
+        let totalTarget = 0;
+
+        let totalEcalih = 0;
+
+        data.forEach(function (kab) {
+          totalDesa += Number(kab.total_desa || 0);
+
+          totalDpt += Number(kab.dpt || 0);
+
+          totalTarget += Number(kab.target_2029 || 0);
+
+          totalEcalih += Number(kab.total_e_calih || 0);
+        });
+
+        /* SUMMARY */
+
+        document.getElementById("statTotalDesa").textContent =
+          formatNumber(totalDesa);
+
+        document.getElementById("statTotalDpt").textContent =
+          formatNumber(totalDpt);
+
+        document.getElementById("statTotalTarget").textContent =
+          formatNumber(totalTarget);
+
+        document.getElementById("statTotalEcalih").textContent =
+          formatNumber(totalEcalih);
+
+        /* PROGRESS */
+
+        const progress =
+          totalTarget > 0 ? Math.round((totalEcalih / totalTarget) * 100) : 0;
+
+        const safeProgress = Math.min(Math.max(progress, 0), 100);
+
+        document.getElementById("overallProgress").textContent = progress + "%";
+
+        document.getElementById("progressEcalih").textContent =
+          formatNumber(totalEcalih);
+
+        document.getElementById("progressTarget").textContent =
+          formatNumber(totalTarget);
+
+        document.getElementById("barEcalih").style.width = safeProgress + "%";
+
+        document.getElementById("barTarget").style.width = "100%";
+
+        /* CIRCLE */
+
+        const circle = document.getElementById("progressCircle");
+
+        circle.style.setProperty("--progress", safeProgress + "%");
+
+        /* CHART */
+
+        renderKabupatenChart(data);
+
+        /* TABLE */
+
+        renderTable(data);
+      }
+
+      /* =====================================================
+         KABUPATEN CHART
+      ====================================================== */
+
+      function renderKabupatenChart(data) {
+        const container = document.getElementById("kabupatenChart");
+
+        container.innerHTML = "";
+
+        if (!data.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              Belum ada data wilayah.
+            </div>
+          `;
+
+          return;
+        }
+
+        data.forEach(function (kab, index) {
+          const target = Number(kab.target_2029 || 0);
+
+          const ecalih = Number(kab.total_e_calih || 0);
+
+          const progress = target > 0 ? Math.round((ecalih / target) * 100) : 0;
+
+          const safeProgress = Math.min(Math.max(progress, 0), 100);
+
+          const item = document.createElement("div");
+
+          item.className = "region-item";
+
+          item.innerHTML = `
+
+              <div class="region-item-top">
+
+                <div class="region-title">
+
+                  <span class="region-number">
+                    ${index + 1}
+                  </span>
+
+                  <div>
+
+                    <strong>
+                      ${escapeHTML(kab.nama)}
+                    </strong>
+
+                    <span>
+                      ${formatNumber(kab.total_desa)}
+                      Desa
+                    </span>
+
+                  </div>
+
+                </div>
+
+
+                <div class="region-percentage">
+
+                  <strong>
+                    ${progress}%
+                  </strong>
+
+                  <span>
+                    progress
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <div class="region-progress">
+
+                <div
+                  class="region-progress-fill"
+                  style="width:${safeProgress}%"
+                ></div>
+
+              </div>
+
+
+              <div class="region-meta">
+
+                <span>
+                  e-Calih
+                  <strong>
+                    ${formatNumber(ecalih)}
+                  </strong>
+                </span>
+
+
+                <span>
+                  Target
+                  <strong>
+                    ${formatNumber(target)}
+                  </strong>
+                </span>
+
+              </div>
+
+            `;
+
+          container.appendChild(item);
+        });
+      }
+
+      /* =====================================================
+         TABLE
+      ====================================================== */
+
+      function renderTable(data) {
+        const tbody = document.getElementById("statTableBody");
+
+        tbody.innerHTML = "";
+
+        if (!data.length) {
+          tbody.innerHTML = `
+
+            <tr>
+
+              <td
+                colspan="6"
+                class="empty-table"
+              >
+                Belum ada data statistik.
+              </td>
+
+            </tr>
+
+          `;
+
+          return;
+        }
+
+        data.forEach(function (kab) {
+          const target = Number(kab.target_2029 || 0);
+
+          const ecalih = Number(kab.total_e_calih || 0);
+
+          const progress = target > 0 ? Math.round((ecalih / target) * 100) : 0;
+
+          let badgeClass = "progress-low";
+
+          if (progress >= 75) {
+            badgeClass = "progress-high";
+          } else if (progress >= 40) {
+            badgeClass = "progress-medium";
+          }
+
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+
+              <td>
+
+                <div class="table-region">
+
+                  <div class="table-region-icon">
+                    ◉
+                  </div>
+
+                  <strong>
+                    ${escapeHTML(kab.nama)}
+                  </strong>
+
+                </div>
+
+              </td>
+
+
+              <td>
+                ${formatNumber(kab.total_desa)}
+              </td>
+
+
+              <td>
+                ${formatNumber(kab.dpt)}
+              </td>
+
+
+              <td>
+                ${formatNumber(target)}
+              </td>
+
+
+              <td>
+                ${formatNumber(ecalih)}
+              </td>
+
+
+              <td>
+
+                <span
+                  class="
+                    badge-progress
+                    ${badgeClass}
+                  "
+                >
+                  ${progress}%
+                </span>
+
+              </td>
+
+            `;
+
+          tbody.appendChild(row);
+        });
+      }
+
+      /* =====================================================
+         FILTER CHANGE
+      ====================================================== */
+
+      document
+        .getElementById("kabupatenFilter")
+        .addEventListener("change", function () {
+          const value = this.value;
+
+          if (!value) {
+            renderStatistik(dashboardData);
+
+            return;
+          }
+
+          const selected = dashboardData.filter(function (kab) {
+            return kab.nama === value;
+          });
+
+          renderStatistik(selected);
+        });
+
+      /* =====================================================
+         REFRESH
+      ====================================================== */
+
+      document
+        .getElementById("refreshButton")
+        .addEventListener("click", function () {
+          loadStatistik();
+        });
+
+      /* =====================================================
+         RETRY
+      ====================================================== */
+
+      document
+        .getElementById("retryButton")
+        .addEventListener("click", function () {
+          loadStatistik();
+        });
+
+      /* =====================================================
+         LOGOUT
+      ====================================================== */
+
+      document
+        .getElementById("logoutButton")
+        .addEventListener("click", function () {
+          localStorage.removeItem("tactix_logged_in");
+
+          localStorage.removeItem("tactix_user");
+
+          window.location.replace("index.html");
+        });
+
+      /* =====================================================
+         START
+      ====================================================== */
+
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!checkLogin()) {
+          return;
+        }
+
+        loadStatistik();
+      });
+    </script>
+  </body>
+</html>

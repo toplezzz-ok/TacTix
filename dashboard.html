@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>TacTix - Dashboard</title>
+
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body>
+    <!-- =========================================
+       APP
+  ========================================== -->
+
+    <div class="app">
+      <!-- =======================================
+         SIDEBAR
+    ======================================== -->
+
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">T</div>
+
+          <div>
+            <div class="brand-name">TacTix</div>
+
+            <div class="brand-subtitle">Tactical Target Management</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+  <div class="nav-section">MENU</div>
+
+  <button
+    type="button"
+    class="nav-item active"
+    id="navDashboard"
+  >
+    <span class="nav-icon">⌂</span>
+    <span>Dashboard</span>
+  </button>
+
+  <button
+    type="button"
+    class="nav-item"
+    id="navWilayah"
+    onclick="window.location.href = 'wilayah.html'"
+  >
+    <span class="nav-icon">▦</span>
+    <span>Data Wilayah</span>
+  </button>
+
+  <button
+    type="button"
+    class="nav-item"
+    id="navStatistik"
+    onclick="window.location.href = 'statistik.html'"
+  >
+    <span class="nav-icon">◎</span>
+    <span>Statistik</span>
+  </button>
+</nav>
+
+<div class="sidebar-bottom">
+
+        <div class="sidebar-bottom">
+          <div class="api-status">
+            <span id="statusDot" class="status-dot"></span>
+
+            <div>
+              <div class="api-status-title">Status Sistem</div>
+
+              <div id="apiStatus" class="api-status-text">Menghubungkan...</div>
+            </div>
+          </div>
+
+          <button type="button" class="logout-button" id="logoutButton">
+            <span>↪</span>
+            Keluar
+          </button>
+        </div>
+      </aside>
+
+      <!-- =======================================
+         MAIN
+    ======================================== -->
+
+      <main class="main">
+        <!-- =====================================
+           HEADER
+      ====================================== -->
+
+        <header class="topbar">
+          <div>
+            <div class="breadcrumb">TacTix / Dashboard</div>
+
+            <h1>Dashboard</h1>
+
+            <p>Pantau perkembangan target e-Calih berdasarkan wilayah.</p>
+          </div>
+
+          <div class="user-area">
+            <div class="user-avatar" id="userAvatar">A</div>
+
+            <div class="user-info">
+              <div class="user-name" id="userName">Administrator</div>
+
+              <div class="user-role">Admin TacTix</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- =====================================
+           LOADING
+      ====================================== -->
+
+        <div id="loading" class="loading-card">
+          <div class="spinner"></div>
+
+          <div>
+            <strong> Memuat dashboard... </strong>
+
+            <p>Mengambil data wilayah dari database.</p>
+          </div>
+        </div>
+
+        <!-- =====================================
+           DASHBOARD CONTENT
+      ====================================== -->
+
+        <section id="dashboardContent" style="display: none">
+          <!-- ===================================
+             SUMMARY
+        ==================================== -->
+
+          <div class="summary-grid">
+            <!-- TOTAL WILAYAH -->
+
+            <div class="summary-card">
+              <div class="summary-icon">◉</div>
+
+              <div class="summary-content">
+                <div class="summary-label">Total Wilayah</div>
+
+                <div id="totalKabupaten" class="summary-value">0</div>
+
+                <div class="summary-desc">Kabupaten / Kota</div>
+              </div>
+            </div>
+
+            <!-- TOTAL DESA -->
+
+            <div class="summary-card">
+              <div class="summary-icon">▦</div>
+
+              <div class="summary-content">
+                <div class="summary-label">Total Desa</div>
+
+                <div id="totalDesa" class="summary-value">0</div>
+
+                <div class="summary-desc">Seluruh wilayah</div>
+              </div>
+            </div>
+
+            <!-- TOTAL DPT -->
+
+            <div class="summary-card">
+              <div class="summary-icon">◎</div>
+
+              <div class="summary-content">
+                <div class="summary-label">Total DPT</div>
+
+                <div id="totalDpt" class="summary-value">0</div>
+
+                <div class="summary-desc">Data pemilih</div>
+              </div>
+            </div>
+
+            <!-- TOTAL ECALIH -->
+
+            <div class="summary-card">
+              <div class="summary-icon">↗</div>
+
+              <div class="summary-content">
+                <div class="summary-label">Total e-Calih</div>
+
+                <div id="totalEcalih" class="summary-value">0</div>
+
+                <div class="summary-desc">Pemilih terdata</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===================================
+             DATA WILAYAH
+        ==================================== -->
+
+          <div class="section-card">
+            <div class="section-header">
+              <div>
+                <h2>Data Wilayah</h2>
+
+                <p>Pilih wilayah untuk melihat detail target.</p>
+              </div>
+
+              <button type="button" class="refresh-button" id="refreshButton">
+                ↻ Refresh
+              </button>
+            </div>
+
+            <!-- =================================
+               BREADCRUMB
+          ================================== -->
+
+            <div id="regionBreadcrumb" class="region-breadcrumb">
+              <button
+                type="button"
+                class="breadcrumb-button active"
+                id="breadcrumbAll"
+              >
+                Semua Wilayah
+              </button>
+            </div>
+
+            <!-- =================================
+               KABUPATEN
+          ================================== -->
+
+            <div id="kabupatenView" class="region-view">
+              <div class="view-title">Kabupaten / Kota</div>
+
+              <div id="kabupatenList" class="region-grid"></div>
+            </div>
+
+            <!-- =================================
+               KECAMATAN
+          ================================== -->
+
+            <div id="kecamatanView" class="region-view" style="display: none">
+              <div class="view-title">
+                Kecamatan
+
+                <span id="selectedKabupaten" class="selected-region"></span>
+              </div>
+
+              <div id="kecamatanList" class="region-grid"></div>
+            </div>
+
+            <!-- =================================
+               DESA
+          ================================== -->
+
+            <div id="desaView" class="region-view" style="display: none">
+              <div class="view-title">
+                Desa
+
+                <span id="selectedKecamatan" class="selected-region"></span>
+              </div>
+
+              <div id="desaList" class="desa-list"></div>
+            </div>
+          </div>
+
+          <!-- ===================================
+             DETAIL DESA
+        ==================================== -->
+
+          <div id="desaDetail" class="detail-card" style="display: none">
+            <div class="detail-header">
+              <div>
+                <div class="detail-label">DETAIL DESA</div>
+
+                <h2 id="detailNamaDesa">-</h2>
+
+                <p>
+                  <span id="detailKecamatan"> - </span>
+
+                  ·
+
+                  <span id="detailKabupaten"> - </span>
+                </p>
+              </div>
+
+              <button type="button" class="close-detail" id="closeDetailButton">
+                ×
+              </button>
+            </div>
+
+            <!-- PROGRESS -->
+
+            <div class="detail-progress">
+              <div class="progress-top">
+                <span> Progress Target 2029 </span>
+
+                <strong id="detailProgress"> 0% </strong>
+              </div>
+
+              <div class="progress-track">
+                <div id="detailProgressFill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <!-- DATA -->
+
+            <div class="detail-stats">
+              <div class="detail-stat">
+                <div class="detail-stat-label">DPT</div>
+
+                <div id="detailDpt" class="detail-stat-value">0</div>
+              </div>
+
+              <div class="detail-stat">
+                <div class="detail-stat-label">Target 2029</div>
+
+                <div id="detailTarget" class="detail-stat-value">0</div>
+              </div>
+
+              <div class="detail-stat">
+                <div class="detail-stat-label">Total e-Calih</div>
+
+                <div id="detailEcalih" class="detail-stat-value">0</div>
+              </div>
+
+              <div class="detail-stat">
+                <div class="detail-stat-label">Kekurangan</div>
+
+                <div id="detailKekurangan" class="detail-stat-value">0</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================
+           ERROR
+      ====================================== -->
+
+        <div id="errorBox" class="error-card" style="display: none">
+          <div class="error-icon">!</div>
+
+          <div>
+            <strong> Gagal memuat dashboard </strong>
+
+            <p id="errorMessage">Terjadi kesalahan.</p>
+          </div>
+
+          <button type="button" id="retryButton">Coba Lagi</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- =========================================
+       API
+  ========================================== -->
+
+    <script src="js/api.js"></script>
+
+    <!-- =========================================
+       APPLICATION
+  ========================================== -->
+
+    <script>
+      // ==========================================
+      // GLOBAL
+      // ==========================================
+
+      let dashboardData = [];
+
+      let selectedKabupaten = null;
+
+      let selectedKecamatan = null;
+
+      // ==========================================
+      // FORMAT ANGKA
+      // ==========================================
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString("id-ID");
+      }
+
+      // ==========================================
+      // CEK LOGIN
+      // ==========================================
+
+      function checkLogin() {
+        const loginStatus = localStorage.getItem("tactix_logged_in");
+
+        const userStorage = localStorage.getItem("tactix_user");
+
+        console.log("TacTix Login:", loginStatus, userStorage);
+
+        // ----------------------------------------
+        // BELUM LOGIN
+        // ----------------------------------------
+
+        if (loginStatus !== "true") {
+          window.location.replace("index.html");
+          return false;
+        }
+
+        // ----------------------------------------
+        // DATA USER TIDAK ADA
+        // ----------------------------------------
+
+        if (!userStorage) {
+          console.warn("Data user tidak ditemukan.");
+
+          window.location.replace("index.html");
+          return false;
+        }
+
+        // ----------------------------------------
+        // BACA DATA USER
+        // ----------------------------------------
+
+        let userData = {};
+
+        try {
+          userData = JSON.parse(userStorage);
+        } catch (error) {
+          console.error("Gagal membaca data user:", error);
+
+          window.location.replace("index.html");
+          return false;
+        }
+
+        console.log("DATA USER DARI DATABASE:", userData);
+
+        // ----------------------------------------
+        // AMBIL NAMA DARI DATABASE
+        // ----------------------------------------
+
+        const name =
+          userData.nama && String(userData.nama).trim() !== ""
+            ? String(userData.nama).trim()
+            : userData.username && String(userData.username).trim() !== ""
+              ? String(userData.username).trim()
+              : "Administrator";
+
+        // ----------------------------------------
+        // AMBIL ROLE DARI DATABASE
+        // ----------------------------------------
+
+        const role =
+          userData.role && String(userData.role).trim() !== ""
+            ? String(userData.role).trim()
+            : "Admin";
+
+        // ----------------------------------------
+        // TAMPILKAN NAMA
+        // ----------------------------------------
+
+        document.getElementById("userName").textContent = name;
+
+        // ----------------------------------------
+        // TAMPILKAN ROLE
+        // ----------------------------------------
+
+        document.querySelector(".user-role").textContent = role;
+
+        // ----------------------------------------
+        // AVATAR
+        // ----------------------------------------
+
+        document.getElementById("userAvatar").textContent = name
+          .charAt(0)
+          .toUpperCase();
+
+        return true;
+      }
+
+      // ==========================================
+      // LOAD USER
+      // ==========================================
+
+      function loadUser() {
+        const userStorage = localStorage.getItem("tactix_user");
+
+        if (!userStorage) {
+          return;
+        }
+
+        try {
+          const userData = JSON.parse(userStorage);
+
+          const name =
+            userData.nama && String(userData.nama).trim() !== ""
+              ? String(userData.nama).trim()
+              : userData.username && String(userData.username).trim() !== ""
+                ? String(userData.username).trim()
+                : "Administrator";
+
+          const role =
+            userData.role && String(userData.role).trim() !== ""
+              ? String(userData.role).trim()
+              : "Admin";
+
+          document.getElementById("userName").textContent = name;
+
+          document.querySelector(".user-role").textContent = role;
+
+          document.getElementById("userAvatar").textContent = name
+            .charAt(0)
+            .toUpperCase();
+
+          console.log("USER DASHBOARD:", userData);
+        } catch (error) {
+          console.error("Gagal membaca user:", error);
+        }
+      }
+
+      // ==========================================
+      // LOGOUT
+      // ==========================================
+
+      function logout() {
+        localStorage.removeItem("tactix_logged_in");
+
+        localStorage.removeItem("tactix_user");
+
+        window.location.replace("index.html");
+      }
+
+      // ==========================================
+      // LOAD DASHBOARD
+      // ==========================================
+
+      async function loadDashboard() {
+        try {
+          showLoading();
+
+          hideError();
+
+          // ======================================
+          // TEST API
+          // ======================================
+
+          await testAPI();
+
+          document.getElementById("apiStatus").textContent = "Terhubung";
+
+          document.getElementById("statusDot").classList.add("online");
+
+          // ======================================
+          // GET DASHBOARD
+          // ======================================
+
+          const response = await apiRequest("getDashboard");
+
+          if (!response || response.success !== true) {
+            throw new Error(
+              response?.message || "Data dashboard tidak tersedia.",
+            );
+          }
+
+          dashboardData = Array.isArray(response.data) ? response.data : [];
+
+          // ======================================
+          // SUMMARY
+          // ======================================
+
+          renderSummary(response);
+
+          // ======================================
+          // RENDER KABUPATEN
+          // ======================================
+
+          renderKabupaten();
+
+          // ======================================
+          // TAMPILKAN
+          // ======================================
+
+          document.getElementById("loading").style.display = "none";
+
+          document.getElementById("dashboardContent").style.display = "block";
+        } catch (error) {
+          console.error("TacTix Dashboard Error:", error);
+
+          document.getElementById("apiStatus").textContent = "Gagal Terhubung";
+
+          document.getElementById("statusDot").classList.remove("online");
+
+          showError(error?.message || "Terjadi kesalahan saat mengambil data.");
+        }
+      }
+
+      // ==========================================
+      // SUMMARY
+      // ==========================================
+
+      function renderSummary(response) {
+        const totalDesa = Number(response.total_desa || 0);
+
+        const totalKabupaten = Number(response.total_kabupaten || 0);
+
+        let totalDpt = 0;
+
+        let totalEcalih = 0;
+
+        dashboardData.forEach(function (kab) {
+          totalDpt += Number(kab.dpt || 0);
+
+          totalEcalih += Number(kab.total_e_calih || 0);
+        });
+
+        document.getElementById("totalKabupaten").textContent =
+          formatNumber(totalKabupaten);
+
+        document.getElementById("totalDesa").textContent =
+          formatNumber(totalDesa);
+
+        document.getElementById("totalDpt").textContent =
+          formatNumber(totalDpt);
+
+        document.getElementById("totalEcalih").textContent =
+          formatNumber(totalEcalih);
+      }
+
+      // ==========================================
+      // RENDER KABUPATEN
+      // ==========================================
+
+      function renderKabupaten() {
+        const container = document.getElementById("kabupatenList");
+
+        container.innerHTML = "";
+
+        if (dashboardData.length === 0) {
+          container.innerHTML = `
+          <div class="empty-state">
+            Belum ada data wilayah.
+          </div>
+        `;
+
+          return;
+        }
+
+        dashboardData.forEach(function (kab) {
+          const card = document.createElement("button");
+
+          card.type = "button";
+
+          card.className = "region-card";
+
+          card.addEventListener("click", function () {
+            selectKabupaten(kab);
+          });
+
+          const progress = Number(kab.progress || 0);
+
+          card.innerHTML = `
+
+            <div class="region-card-top">
+
+              <div class="region-icon">
+                ◉
+              </div>
+
+              <div class="region-arrow">
+                →
+              </div>
+
+            </div>
+
+
+            <div class="region-name">
+              ${escapeHTML(kab.nama)}
+            </div>
+
+
+            <div class="region-meta">
+
+              ${formatNumber(kab.total_desa)}
+
+              Desa
+
+            </div>
+
+
+            <div class="region-progress">
+
+              <div class="region-progress-info">
+
+                <span>
+                  Progress
+                </span>
+
+                <strong>
+                  ${progress}%
+                </strong>
+
+              </div>
+
+
+              <div class="mini-progress">
+
+                <div
+                  style="
+                    width:${progress}%;
+                  "
+                ></div>
+
+              </div>
+
+            </div>
+
+
+            <div class="region-bottom">
+
+              <span>
+                DPT
+                <strong>
+                  ${formatNumber(kab.dpt)}
+                </strong>
+              </span>
+
+              <span>
+                e-Calih
+                <strong>
+                  ${formatNumber(kab.total_e_calih)}
+                </strong>
+              </span>
+
+            </div>
+
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      // ==========================================
+      // SELECT KABUPATEN
+      // ==========================================
+
+      function selectKabupaten(kab) {
+        if (!kab) {
+          return;
+        }
+
+        selectedKabupaten = kab;
+
+        selectedKecamatan = null;
+
+        document.getElementById("selectedKabupaten").textContent =
+          "— " + kab.nama;
+
+        renderKecamatan(kab);
+
+        document.getElementById("kabupatenView").style.display = "none";
+
+        document.getElementById("kecamatanView").style.display = "block";
+
+        document.getElementById("desaView").style.display = "none";
+
+        document.getElementById("desaDetail").style.display = "none";
+
+        updateBreadcrumb("kecamatan");
+      }
+
+      // ==========================================
+      // RENDER KECAMATAN
+      // ==========================================
+
+      function renderKecamatan(kab) {
+        const container = document.getElementById("kecamatanList");
+
+        container.innerHTML = "";
+
+        const kecamatanList = Object.values(kab.kecamatan || {});
+
+        if (kecamatanList.length === 0) {
+          container.innerHTML = `
+          <div class="empty-state">
+            Belum ada data kecamatan.
+          </div>
+        `;
+
+          return;
+        }
+
+        kecamatanList.forEach(function (kec) {
+          const card = document.createElement("button");
+
+          card.type = "button";
+
+          card.className = "region-card";
+
+          card.addEventListener("click", function () {
+            selectKecamatan(kec);
+          });
+
+          const progress = Number(kec.progress || 0);
+
+          card.innerHTML = `
+
+            <div class="region-card-top">
+
+              <div class="region-icon">
+                ▦
+              </div>
+
+              <div class="region-arrow">
+                →
+              </div>
+
+            </div>
+
+
+            <div class="region-name">
+              ${escapeHTML(kec.nama)}
+            </div>
+
+
+            <div class="region-meta">
+
+              ${formatNumber(kec.total_desa)}
+
+              Desa
+
+            </div>
+
+
+            <div class="region-progress">
+
+              <div class="region-progress-info">
+
+                <span>
+                  Progress
+                </span>
+
+                <strong>
+                  ${progress}%
+                </strong>
+
+              </div>
+
+
+              <div class="mini-progress">
+
+                <div
+                  style="
+                    width:${progress}%;
+                  "
+                ></div>
+
+              </div>
+
+            </div>
+
+
+            <div class="region-bottom">
+
+              <span>
+                DPT
+                <strong>
+                  ${formatNumber(kec.dpt)}
+                </strong>
+              </span>
+
+              <span>
+                e-Calih
+                <strong>
+                  ${formatNumber(kec.total_e_calih)}
+                </strong>
+              </span>
+
+            </div>
+
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      // ==========================================
+      // SELECT KECAMATAN
+      // ==========================================
+
+      function selectKecamatan(kec) {
+        if (!kec) {
+          return;
+        }
+
+        selectedKecamatan = kec;
+
+        document.getElementById("selectedKecamatan").textContent =
+          "— " + kec.nama;
+
+        renderDesa(kec);
+
+        document.getElementById("kabupatenView").style.display = "none";
+
+        document.getElementById("kecamatanView").style.display = "none";
+
+        document.getElementById("desaView").style.display = "block";
+
+        document.getElementById("desaDetail").style.display = "none";
+
+        updateBreadcrumb("desa");
+      }
+
+      // ==========================================
+      // RENDER DESA
+      // ==========================================
+
+      function renderDesa(kec) {
+        const container = document.getElementById("desaList");
+
+        container.innerHTML = "";
+
+        const desaList = Array.isArray(kec.desa) ? kec.desa : [];
+
+        if (desaList.length === 0) {
+          container.innerHTML = `
+          <div class="empty-state">
+            Belum ada data desa.
+          </div>
+        `;
+
+          return;
+        }
+
+        desaList.forEach(function (desa) {
+          const item = document.createElement("button");
+
+          item.type = "button";
+
+          item.className = "desa-item";
+
+          item.addEventListener("click", function () {
+            showDetail(desa);
+          });
+
+          const progress = Number(desa.progress || 0);
+
+          item.innerHTML = `
+
+            <div class="desa-main">
+
+              <div class="desa-icon">
+                D
+              </div>
+
+              <div>
+
+                <div class="desa-name">
+                  ${escapeHTML(desa.desa)}
+                </div>
+
+                <div class="desa-id">
+                  ID:
+                  ${escapeHTML(desa.id_desa)}
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <div class="desa-target">
+
+              <span>
+                Target
+              </span>
+
+              <strong>
+                ${formatNumber(desa.target_2029)}
+              </strong>
+
+            </div>
+
+
+            <div class="desa-ecalih">
+
+              <span>
+                e-Calih
+              </span>
+
+              <strong>
+                ${formatNumber(desa.total_e_calih)}
+              </strong>
+
+            </div>
+
+
+            <div class="desa-progress">
+
+              <div class="desa-progress-top">
+
+                <span>
+                  Progress
+                </span>
+
+                <strong>
+                  ${progress}%
+                </strong>
+
+              </div>
+
+
+              <div class="mini-progress">
+
+                <div
+                  style="
+                    width:${progress}%;
+                  "
+                ></div>
+
+              </div>
+
+            </div>
+
+
+            <div class="desa-arrow">
+              →
+            </div>
+
+          `;
+
+          container.appendChild(item);
+        });
+      }
+
+      // ==========================================
+      // DETAIL DESA
+      // ==========================================
+
+      function showDetail(desa) {
+        if (!desa) {
+          return;
+        }
+
+        document.getElementById("desaDetail").style.display = "block";
+
+        document.getElementById("detailNamaDesa").textContent =
+          desa.desa || "-";
+
+        document.getElementById("detailKecamatan").textContent =
+          desa.kecamatan || "-";
+
+        document.getElementById("detailKabupaten").textContent =
+          desa.kabupaten || "-";
+
+        document.getElementById("detailDpt").textContent = formatNumber(
+          desa.dpt,
+        );
+
+        document.getElementById("detailTarget").textContent = formatNumber(
+          desa.target_2029,
+        );
+
+        document.getElementById("detailEcalih").textContent = formatNumber(
+          desa.total_e_calih,
+        );
+
+        document.getElementById("detailKekurangan").textContent = formatNumber(
+          desa.kekurangan,
+        );
+
+        const progress = Math.min(Number(desa.progress || 0), 100);
+
+        document.getElementById("detailProgress").textContent = progress + "%";
+
+        document.getElementById("detailProgressFill").style.width =
+          progress + "%";
+
+        document.getElementById("desaDetail").scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+
+      // ==========================================
+      // CLOSE DETAIL
+      // ==========================================
+
+      function closeDetail() {
+        document.getElementById("desaDetail").style.display = "none";
+      }
+
+      // ==========================================
+      // SHOW KABUPATEN
+      // ==========================================
+
+      function showKabupaten() {
+        selectedKabupaten = null;
+
+        selectedKecamatan = null;
+
+        document.getElementById("kabupatenView").style.display = "block";
+
+        document.getElementById("kecamatanView").style.display = "none";
+
+        document.getElementById("desaView").style.display = "none";
+
+        document.getElementById("desaDetail").style.display = "none";
+
+        updateBreadcrumb("kabupaten");
+      }
+
+      // ==========================================
+      // SHOW KECAMATAN
+      // ==========================================
+
+      function showSelectedKecamatan() {
+        if (!selectedKabupaten) {
+          return;
+        }
+
+        selectKabupaten(selectedKabupaten);
+      }
+
+      // ==========================================
+      // BREADCRUMB
+      // ==========================================
+
+      function updateBreadcrumb(level) {
+        const container = document.getElementById("regionBreadcrumb");
+
+        let html = `
+
+        <button
+          type="button"
+          class="
+            breadcrumb-button
+            ${level === "kabupaten" ? "active" : ""}
+          "
+          id="breadcrumbAllButton"
+        >
+          Semua Wilayah
+        </button>
+
+      `;
+
+        if (selectedKabupaten) {
+          html += `
+
+          <span class="breadcrumb-separator">
+            /
+          </span>
+
+          <button
+            type="button"
+            class="
+              breadcrumb-button
+              ${level === "kecamatan" ? "active" : ""}
+            "
+            id="breadcrumbKabupatenButton"
+          >
+            ${escapeHTML(selectedKabupaten.nama)}
+          </button>
+
+        `;
+        }
+
+        if (selectedKecamatan) {
+          html += `
+
+          <span class="breadcrumb-separator">
+            /
+          </span>
+
+          <button
+            type="button"
+            class="breadcrumb-button active"
+          >
+            ${escapeHTML(selectedKecamatan.nama)}
+          </button>
+
+        `;
+        }
+
+        container.innerHTML = html;
+
+        const allButton = document.getElementById("breadcrumbAllButton");
+
+        if (allButton) {
+          allButton.addEventListener("click", showKabupaten);
+        }
+
+        const kabButton = document.getElementById("breadcrumbKabupatenButton");
+
+        if (kabButton && selectedKabupaten) {
+          kabButton.addEventListener("click", showSelectedKecamatan);
+        }
+      }
+
+      // ==========================================
+      // LOADING
+      // ==========================================
+
+      function showLoading() {
+        document.getElementById("loading").style.display = "flex";
+
+        document.getElementById("dashboardContent").style.display = "none";
+      }
+
+      // ==========================================
+      // ERROR
+      // ==========================================
+
+      function showError(message) {
+        document.getElementById("loading").style.display = "none";
+
+        document.getElementById("dashboardContent").style.display = "none";
+
+        document.getElementById("errorBox").style.display = "flex";
+
+        document.getElementById("errorMessage").textContent =
+          message || "Terjadi kesalahan.";
+      }
+
+      // ==========================================
+      // HIDE ERROR
+      // ==========================================
+
+      function hideError() {
+        document.getElementById("errorBox").style.display = "none";
+      }
+
+      // ==========================================
+      // ESCAPE HTML
+      // ==========================================
+
+      function escapeHTML(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // ==========================================
+      // SIDEBAR DASHBOARD
+      // ==========================================
+
+      document
+        .getElementById("navDashboard")
+        .addEventListener("click", function () {
+          showKabupaten();
+
+          window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+          });
+        });
+
+      // ==========================================
+      // REFRESH
+      // ==========================================
+
+      document
+        .getElementById("refreshButton")
+        .addEventListener("click", function () {
+          loadDashboard();
+        });
+
+      // ==========================================
+      // RETRY
+      // ==========================================
+
+      document
+        .getElementById("retryButton")
+        .addEventListener("click", function () {
+          loadDashboard();
+        });
+
+      // ==========================================
+      // CLOSE DETAIL
+      // ==========================================
+
+      document
+        .getElementById("closeDetailButton")
+        .addEventListener("click", function () {
+          closeDetail();
+        });
+
+      // ==========================================
+      // LOGOUT
+      // ==========================================
+
+      document
+        .getElementById("logoutButton")
+        .addEventListener("click", function () {
+          logout();
+        });
+
+      // ==========================================
+      // START APPLICATION
+      // ==========================================
+
+      document.addEventListener("DOMContentLoaded", function () {
+        /*
+         * Cek login terlebih dahulu.
+         */
+
+        if (!checkLogin()) {
+          return;
+        }
+
+        /*
+         * Tampilkan user.
+         */
+
+        loadUser();
+
+        /*
+         * Load database.
+         */
+
+        loadDashboard();
+      });
+    </script>
+  </body>
+</html>
